@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif PAI - Cabang-Cabang Iman</title>
+    <style>
+        /*
+         * =================================================================
+         * Bagian CSS: Desain Elegan, Modern, Responsif (Biru Tua - Biru Muda)
+         * =================================================================
+         */
+        :root {
+            --color-primary: #1e3a8a; /* Biru Tua */
+            --color-secondary: #3b82f6; /* Biru Muda */
+            --color-background: #f8fafc; /* Latar Belakang Sangat Cerah */
+            --color-card-bg: #ffffff; /* Latar Belakang Card Putih */
+            --color-text: #1f2937; /* Teks Gelap */
+            --color-light-text: #6b7280; /* Teks Ringan */
+            --color-success: #10b981; /* Hijau untuk Sukses */
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--color-card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Header dan Progress */
+        h1 {
+            color: var(--color-primary);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        .progress-bar-container {
+            height: 8px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--color-secondary);
+            transition: width 0.4s ease;
+        }
+
+        .question-counter {
+            text-align: center;
+            margin-bottom: 15px;
+            color: var(--color-light-text);
+            font-size: 0.9rem;
+        }
+
+        /* Card Soal (Pertanyaan dan Opsi) */
+        .question-card {
+            background-color: var(--color-card-bg);
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); /* Bayangan Lembut */
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 1; /* Untuk Transisi */
+            transform: translateX(0); /* Untuk Transisi */
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* Opsi Jawaban */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 15px;
+            background-color: #f4f7fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+            border: 1px solid #e0e7ff;
+            font-weight: 500;
+        }
+
+        .option-label:hover {
+            background-color: #e6f0ff;
+        }
+
+        /* Input Radio disembunyikan */
+        .option-radio {
+            display: none;
+        }
+
+        /* Styling saat Opsi dipilih */
+        .option-radio:checked + .option-label {
+            background-color: var(--color-secondary);
+            color: var(--color-card-bg);
+            border-color: var(--color-primary);
+            box-shadow: 0 2px 5px rgba(30, 58, 138, 0.3);
+            transform: scale(1.01);
+        }
+        
+        /* Opsi saat telah dijawab (untuk tampilan hasil) */
+        .option-correct {
+            background-color: var(--color-success) !important;
+            color: white !important;
+            border-color: #065f46 !important;
+        }
+
+        .option-wrong {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #991b1b !important;
+        }
+
+        /* Tombol Navigasi */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .nav-btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .nav-btn-secondary {
+            background-color: #e5e7eb;
+            color: var(--color-text);
+        }
+
+        .nav-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .nav-btn:disabled {
+            background-color: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 1;
+        }
+
+        /* Halaman Hasil */
+        #results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        #results h2 {
+            color: var(--color-primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        #results p {
+            font-size: 1.5rem;
+            color: var(--color-text);
+        }
+
+        /* Responsif untuk layar kecil */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .quiz-container {
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .option-label {
+                padding: 12px;
+                font-size: 0.95rem;
+            }
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>Kuis Cabang-Cabang Iman (Syu'abul Iman)</h1>
+        
+        <div class="progress-bar-container">
+            <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <p class="question-counter"><span id="currentQuestionNumber">0</span> dari <span id="totalQuestions">0</span> soal</p>
+
+        <div id="quizContent">
